@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "storagetags_devhelper",
+  "version": "1.0.0",
+  "name": "Storage Tags Dev Helper",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.melix.storagetags.dev.DevLaunchHelper"
+    ]
+  },
+  "depends": {
+    "fabricloader": "*",
+    "minecraft": "~26.4",
+    "fabric-api": "*"
+  }
+}

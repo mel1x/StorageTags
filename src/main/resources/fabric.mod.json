@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "storagetags",
+  "version": "${version}",
+  "name": "Storage Tags",
+  "description": "Attach tiny client-side colored item stickers to chests and storage containers without using an anvil.",
+  "authors": [
+    "mix"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "icon": "assets/storagetags/icon.png",
+  "entrypoints": {
+    "main": [
+      "dev.melix.storagetags.StorageTagsMod"
+    ],
+    "client": [
+      "dev.melix.storagetags.client.StorageTagsClient"
+    ],
+    "modmenu": [
+      "dev.melix.storagetags.client.gui.StorageTagsModMenu"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "storagetags.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
