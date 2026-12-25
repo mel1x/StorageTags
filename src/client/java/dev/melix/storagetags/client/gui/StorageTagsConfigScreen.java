@@ -1,5 +1,6 @@
 package dev.melix.storagetags.client.gui;
 
+import dev.melix.storagetags.client.compat.VersionedScreen;
 import dev.melix.storagetags.client.config.StorageTagsConfig;
 import dev.melix.storagetags.client.gui.WorkshopGui.Tone;
 import dev.melix.storagetags.client.gui.WorkshopGui.WorkshopButton;
@@ -17,7 +18,7 @@ import net.minecraft.world.item.Items;
  * Wooden workshop settings screen with a real draggable 3D chest + tag PictureInPicture preview
  * and exact 1% precision tag size slider + fine +/- buttons.
  */
-public final class StorageTagsConfigScreen extends Screen {
+public final class StorageTagsConfigScreen extends VersionedScreen {
     private static final int PANEL_W = 256;
     private static final int PANEL_H = 280;
     private static final int PREVIEW_W = 136;
@@ -100,7 +101,7 @@ public final class StorageTagsConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
+    protected void extractContent(GuiGraphicsExtractor graphics) {
         extractTransparentBackground(graphics);
         WorkshopGui.drawWorkshopPanel(graphics, leftPos, topPos, PANEL_W, PANEL_H);
 
@@ -132,12 +133,12 @@ public final class StorageTagsConfigScreen extends Screen {
                 graphics.scissorStack.peek()
         ));
 
-        super.extractRenderState(graphics);
+        extractSuperWidgets(graphics);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.isLeftMouse()
+        if (event.button() == 0
                 && event.x() >= previewX && event.x() < previewX + PREVIEW_W
                 && event.y() >= previewY && event.y() < previewY + PREVIEW_H) {
             draggingPreview = true;
@@ -168,7 +169,7 @@ public final class StorageTagsConfigScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (draggingPreview && event.isLeftMouse()) {
+        if (draggingPreview && event.button() == 0) {
             draggingPreview = false;
             return true;
         }

@@ -1,11 +1,11 @@
 package dev.melix.storagetags.client.gui;
 
+import dev.melix.storagetags.client.compat.VersionedWidget;
 import dev.melix.storagetags.client.data.StorageTag;
 import dev.melix.storagetags.client.render.TagShapeRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -279,7 +279,7 @@ final class WorkshopGui {
         TERRACOTTA
     }
 
-    static final class WorkshopButton extends AbstractWidget {
+    static final class WorkshopButton extends VersionedWidget {
         private final OnPress onPress;
         private final Tone tone;
         private final IconDrawer iconDrawer;
@@ -305,7 +305,7 @@ final class WorkshopGui {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        protected void extractBody(GuiGraphicsExtractor g) {
             boolean hover = active && (isHovered() || isFocused());
             int fill;
             int top;
@@ -380,7 +380,7 @@ final class WorkshopGui {
     /**
      * Exact integer-stepped slider in the warm wood & brass workshop style.
      */
-    static final class WorkshopIntSlider extends AbstractWidget {
+    static final class WorkshopIntSlider extends VersionedWidget {
         private final int min;
         private final int max;
         private final String labelKey;
@@ -461,7 +461,7 @@ final class WorkshopGui {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        protected void extractBody(GuiGraphicsExtractor g) {
             int x = getX();
             int y = getY();
             int w = getWidth();

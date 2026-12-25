@@ -3,6 +3,7 @@ package dev.melix.storagetags.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.melix.storagetags.client.compat.EntityCullingCompat;
+import dev.melix.storagetags.client.compat.WorldRenderCompat;
 import dev.melix.storagetags.client.config.StorageTagsConfig;
 import dev.melix.storagetags.client.data.StorageTag;
 import dev.melix.storagetags.client.data.StorageTagStore;
@@ -43,7 +44,7 @@ public final class StorageTagWorldRenderer {
     public void register() {
         LevelRenderEvents.COLLECT_SUBMITS.register(context -> renderAll(
                 context.poseStack(),
-                Minecraft.getInstance().gameRenderer.mainCamera(),
+                WorldRenderCompat.mainCamera(Minecraft.getInstance()),
                 context.submitNodeCollector()
         ));
     }
@@ -150,7 +151,7 @@ public final class StorageTagWorldRenderer {
             TagPlacement placement = StorageTargetHelper.resolvePlacement(
                     level, canonical, canonicalState, partialTick, rotateWithLid, tagWidth);
 
-            int worldLight = LightCoordsUtil.getLightCoords(level, placement.lightPos());
+            int worldLight = WorldRenderCompat.lightCoords(level, placement.lightPos());
             int badgeLight = fullbright ? boostMinimumLight(worldLight, 11) : worldLight;
             int iconLight = fullbright ? LightCoordsUtil.FULL_BRIGHT : worldLight;
 

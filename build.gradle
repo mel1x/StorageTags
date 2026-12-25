@@ -1,88 +1,182 @@
 plugins {
-    id "net.fabricmc.fabric-loom" version "${loom_version}"
-    id "maven-publish"
+    id "base"
+    id "fabric-loom" version "${loom_version}" apply false
+    id "net.fabricmc.fabric-loom" version "${loom_version}" apply false
 }
 
-version = "${project.mod_version}+mc${project.minecraft_version}"
-group = project.maven_group
+def minecraftTargets = [
+        '26.1': [
+                minecraft   : '26.1',
+                minecraftDep: '~26.1',
+                java        : 25,
+                loader      : '0.16.14',
+                fabricApi   : '0.154.2+26.1.2',
+                modMenu     : '18.0.0',
+                releaseName : '26.1',
+                legacy      : false
+        ],
+        '26.2': [
+                minecraft   : '26.2',
+                minecraftDep: '~26.2',
+                java        : 25,
+                loader      : '0.19.3',
+                fabricApi   : '0.154.2+26.2',
+                modMenu     : '20.0.1',
+                releaseName : '26.2',
+                legacy      : false
+        ],
+        '26.3': [
+                minecraft   : '26.3',
+                minecraftDep: '~26.3',
+                java        : 25,
+                loader      : '0.19.5',
+                fabricApi   : '0.161.0+26.3',
+                modMenu     : '21.0.0-beta.1',
+                releaseName : '26.3',
+                legacy      : false
+        ],
+        '26.4': [
+                minecraft   : '26.4.1',
+                minecraftDep: '~26.4',
+                java        : 25,
+                loader      : '0.20.1',
+                fabricApi   : '0.169.3+26.4.1',
+                modMenu     : '22.0.0-rc.3',
+                releaseName : '26.4-26.4.1',
+                legacy      : false
+        ]
+]
 
-base {
-    archivesName = project.archives_base_name
-}
-
-loom {
-    splitEnvironmentSourceSets()
-}
-
-sourceSets {
-    dev {
-        compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output
-        runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output + sourceSets.main.output
+subprojects {
+    def target = minecraftTargets[project.name]
+    if (target == null) {
+        throw new GradleException("Unknown Minecraft target: ${project.path}")
     }
-}
 
-loom {
-    mods {
-        "storagetags" {
-            sourceSet sourceSets.main
-            sourceSet sourceSets.client
-        }
-        "storagetags_devhelper" {
-            sourceSet sourceSets.dev
+    apply plugin: target.legacy ? 'fabric-loom' : 'net.fabricmc.fabric-loom'
+    apply plugin: 'maven-publish'
+
+    version = rootProject.mod_version
+    group = rootProject.maven_group
+
+    base {
+        archivesName = "${rootProject.archives_base_name}-${target.releaseName}"
+    }
+
+    repositories {
+        mavenCentral()
+        maven {
+            name = "TerraformersMC"
+            url = "https://maven.terraformersmc.com/releases/"
         }
     }
 
-    runs {
+    loom {
+        splitEnvironmentSourceSets()
+    }
+
+    def clientDirs = [rootProject.file('src/client/java'), project.file('src/client/java')]
+    if (project.name == '26.4') {
+        clientDirs << rootProject.file('src/client-26.4/java')
+    } else {
+        clientDirs << rootProject.file('src/client-pre-26.4/java')
+    }
+    if (project.name != '26.1') {
+        clientDirs << rootProject.file('src/client-26.2plus/java')
+    }
+    if (['26.3', '26.4'].contains(project.name)) {
+        clientDirs << rootProject.file('src/client-26.3plus/java')
+    }
+
+    sourceSets {
+        main {
+            java.setSrcDirs([rootProject.file('src/main/java'), project.file('src/main/java')])
+            resources.setSrcDirs([rootProject.file('src/main/resources'), project.file('src/main/resources')])
+        }
         client {
-            source sourceSets.dev
+            java.setSrcDirs(clientDirs)
+            resources.setSrcDirs([rootProject.file('src/client/resources'), project.file('src/client/resources')])
+        }
+        dev {
+            java.setSrcDirs([rootProject.file('src/dev/java')])
+            resources.setSrcDirs([rootProject.file('src/dev/resources')])
+            compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output
+            runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output + sourceSets.main.output
         }
     }
-}
 
-repositories {
-    mavenCentral()
-    maven {
-        name = "TerraformersMC"
-        url = "https://maven.terraformersmc.com/releases/"
+    loom {
+        mods {
+            "storagetags" {
+                sourceSet sourceSets.main
+                sourceSet sourceSets.client
+            }
+            "storagetags_devhelper" {
+                sourceSet sourceSets.dev
+            }
+        }
+        runs {
+            client {
+                source sourceSets.dev
+                runDir = rootProject.file('run').absolutePath
+            }
+        }
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${target.minecraft}"
+        implementation "net.fabricmc:fabric-loader:${target.loader}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+        compileOnly "com.terraformersmc:modmenu:${target.modMenu}"
+        localRuntime "com.terraformersmc:modmenu:${target.modMenu}"
+    }
+
+    processResources {
+        inputs.property "version", project.version
+        inputs.property "minecraft_dep", target.minecraftDep
+        inputs.property "loader_version", target.loader
+
+        filesMatching("fabric.mod.json") {
+            expand(
+                    "version": project.version,
+                    "minecraft_dep": target.minecraftDep,
+                    "loader_version": target.loader
+            )
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = "UTF-8"
+        options.release = target.java
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(target.java)
+        }
+        withSourcesJar()
+        sourceCompatibility = JavaVersion.toVersion(target.java)
+        targetCompatibility = JavaVersion.toVersion(target.java)
+    }
+
+    jar {
+        inputs.property "archivesName", project.base.archivesName
     }
 }
 
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
-    localRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
-}
+tasks.register('buildAll', Sync) {
+    group = 'build'
+    description = 'Builds every supported Minecraft version and collects the release JARs.'
 
-processResources {
-    inputs.property "version", project.version
-    inputs.property "minecraft_version", project.minecraft_version
-    inputs.property "loader_version", project.loader_version
-
-    filesMatching("fabric.mod.json") {
-        expand(
-                "version": project.version,
-                "minecraft_version": project.minecraft_version,
-                "loader_version": project.loader_version
-        )
+    def releaseJars = subprojects.collect {
+        def target = minecraftTargets[it.name]
+        it.tasks.named(target.legacy ? 'remapJar' : 'jar')
     }
+    dependsOn subprojects.collect { it.tasks.named('build') }
+    from releaseJars
+    into layout.buildDirectory.dir('libs')
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = "UTF-8"
-    options.release = 25
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-    withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
-}
-
-jar {
-    inputs.property "archivesName", project.base.archivesName
+tasks.named('clean') {
+    dependsOn subprojects.collect { "${it.path}:clean" }
 }

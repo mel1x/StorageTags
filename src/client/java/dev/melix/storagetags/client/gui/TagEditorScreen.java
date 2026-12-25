@@ -1,6 +1,7 @@
 package dev.melix.storagetags.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.melix.storagetags.client.compat.VersionedScreen;
 import dev.melix.storagetags.client.config.StorageTagsConfig;
 import dev.melix.storagetags.client.data.StorageTag;
 import dev.melix.storagetags.client.data.StorageTagStore;
@@ -28,7 +29,7 @@ import java.util.Locale;
  * Cozy wooden workbench / chest-labeling editor with a live mini chest-corner preview,
  * textured dye swatches, recessed warm slots, brass-and-wood scrollbar, and emerald Save button.
  */
-public final class TagEditorScreen extends Screen {
+public final class TagEditorScreen extends VersionedScreen {
     private static final int[] PALETTE = {
             0xB02E26, 0xE86A17, 0xF0C22B, 0x7FC122,
             0x4A8C3C, 0x1A9E96, 0x35A6DB, 0x3B54B8,
@@ -306,7 +307,7 @@ public final class TagEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
+    protected void extractContent(GuiGraphicsExtractor graphics) {
         extractTransparentBackground(graphics);
 
         // Cozy wooden workshop board with brass rivets & warm parchment sheet
@@ -378,7 +379,7 @@ public final class TagEditorScreen extends Screen {
         int thumbY = scrollY + 1 + (maxScroll > 0 ? Math.round(thumbRange * (scrollRow / (float) maxScroll)) : 0);
         WorkshopGui.drawScrollbar(graphics, scrollX, scrollY, SCROLL_W, scrollH, thumbY, THUMB_H, maxScroll > 0);
 
-        super.extractRenderState(graphics);
+        extractSuperWidgets(graphics);
 
         if (hoveredEntry != null) {
             graphics.setTooltipForNextFrame(font, hoveredEntry.stack(), (int) mouseX, (int) mouseY);
@@ -387,7 +388,7 @@ public final class TagEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.isLeftMouse()) {
+        if (event.button() == 0) {
             double mx = event.x();
             double my = event.y();
 
@@ -440,7 +441,7 @@ public final class TagEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (draggingScroll && event.isLeftMouse()) {
+        if (draggingScroll && event.button() == 0) {
             draggingScroll = false;
             return true;
         }

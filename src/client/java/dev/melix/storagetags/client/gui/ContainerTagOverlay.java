@@ -1,5 +1,6 @@
 package dev.melix.storagetags.client.gui;
 
+import dev.melix.storagetags.client.compat.OverlayEvents;
 import dev.melix.storagetags.client.data.StorageTag;
 import dev.melix.storagetags.client.data.StorageTagStore;
 import dev.melix.storagetags.client.mixin.AbstractContainerScreenAccessor;
@@ -89,7 +90,7 @@ public final class ContainerTagOverlay {
                 return;
             }
 
-            ScreenEvents.afterExtract(screen).register((s, graphics) ->
+            OverlayEvents.afterExtract(screen, (s, graphics) ->
                     renderTagOnContainer(client, s, graphics, dim, pos));
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) ->
                     onContainerClick(client, s, event, dim, pos));
@@ -207,7 +208,7 @@ public final class ContainerTagOverlay {
 
     private static boolean onContainerClick(Minecraft mc, Screen screen, MouseButtonEvent event,
                                             Identifier dim, BlockPos pos) {
-        if (!event.isLeftMouse() || mc.player == null) {
+        if (event.button() != 0 || mc.player == null) {
             return true;
         }
         int[] b = tagBounds(screen);
