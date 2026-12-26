@@ -20,9 +20,9 @@ import net.minecraft.world.item.Items;
  */
 public final class StorageTagsConfigScreen extends VersionedScreen {
     private static final int PANEL_W = 256;
-    private static final int PANEL_H = 280;
-    private static final int PREVIEW_W = 136;
-    private static final int PREVIEW_H = 96;
+    private static final int PANEL_H = 226;
+    private static final int PREVIEW_W = 124;
+    private static final int PREVIEW_H = 76;
 
     private final Screen parent;
     private final StorageTagsConfig config = StorageTagsConfig.get();
@@ -47,57 +47,57 @@ public final class StorageTagsConfigScreen extends VersionedScreen {
     @Override
     protected void init() {
         leftPos = (width - PANEL_W) / 2;
-        topPos = Math.max(4, (height - PANEL_H) / 2);
+        topPos = Math.max(2, (height - PANEL_H) / 2);
 
         previewX = leftPos + (PANEL_W - PREVIEW_W) / 2;
-        previewY = topPos + 25;
+        previewY = topPos + 22;
 
         int innerX = leftPos + 16;
         int innerW = PANEL_W - 32;
-        int y = previewY + PREVIEW_H + 8;
+        int y = previewY + PREVIEW_H + 6;
 
         // Full-width toggle buttons so Russian and English labels never clip
-        addRenderableWidget(new WorkshopButton(innerX, y, innerW, 18, enabledLabel(), Tone.WOOD, b -> {
+        addRenderableWidget(new WorkshopButton(innerX, y, innerW, 16, enabledLabel(), Tone.WOOD, b -> {
             config.setEnabled(!config.isEnabled());
             b.setMessage(enabledLabel());
         }));
-        y += 22;
-        addRenderableWidget(new WorkshopButton(innerX, y, innerW, 18, lidLabel(), Tone.WOOD, b -> {
+        y += 19;
+        addRenderableWidget(new WorkshopButton(innerX, y, innerW, 16, lidLabel(), Tone.WOOD, b -> {
             config.setRotateWithLid(!config.isRotateWithLid());
             b.setMessage(lidLabel());
         }));
-        y += 22;
+        y += 19;
 
-        addRenderableWidget(new WorkshopButton(innerX, y, innerW, 18, brightLabel(), Tone.WOOD, b -> {
+        addRenderableWidget(new WorkshopButton(innerX, y, innerW, 16, brightLabel(), Tone.WOOD, b -> {
             config.setFullbright(!config.isFullbright());
             b.setMessage(brightLabel());
         }));
-        y += 24;
+        y += 19;
 
         // Exact 1% precision tag size slider with -1% and +1% fine-tune buttons
-        addRenderableWidget(new WorkshopButton(innerX, y, 20, 18, Component.literal("-"), Tone.WOOD, b ->
+        addRenderableWidget(new WorkshopButton(innerX, y, 20, 16, Component.literal("-"), Tone.WOOD, b ->
                 scaleSlider.setIntValue(config.getScalePercent() - 1)));
         scaleSlider = addRenderableWidget(new WorkshopIntSlider(
-                innerX + 23, y, innerW - 46, 18,
+                innerX + 23, y, innerW - 46, 16,
                 25, 200, config.getScalePercent(),
                 "storagetags.config.scale",
                 config::setScalePercent
         ));
-        addRenderableWidget(new WorkshopButton(innerX + innerW - 20, y, 20, 18, Component.literal("+"), Tone.WOOD, b ->
+        addRenderableWidget(new WorkshopButton(innerX + innerW - 20, y, 20, 16, Component.literal("+"), Tone.WOOD, b ->
                 scaleSlider.setIntValue(config.getScalePercent() + 1)));
-        y += 22;
+        y += 19;
 
         // Render distance slider (8..512 blocks, 1-block precision)
         addRenderableWidget(new WorkshopIntSlider(
-                innerX, y, innerW, 18,
+                innerX, y, innerW, 16,
                 8, 512, config.getRenderDistance(),
                 "storagetags.config.distance",
                 config::setRenderDistance
         ));
-        y += 26;
+        y += 21;
 
         // Emerald Done button
-        addRenderableWidget(new WorkshopButton(innerX, y, innerW, 20, CommonComponents.GUI_DONE, Tone.EMERALD, b -> onClose()));
+        addRenderableWidget(new WorkshopButton(innerX, y, innerW, 18, CommonComponents.GUI_DONE, Tone.EMERALD, b -> onClose()));
     }
 
     @Override
@@ -105,7 +105,7 @@ public final class StorageTagsConfigScreen extends VersionedScreen {
         extractTransparentBackground(graphics);
         WorkshopGui.drawWorkshopPanel(graphics, leftPos, topPos, PANEL_W, PANEL_H);
 
-        graphics.text(font, title, leftPos + (PANEL_W - font.width(title)) / 2, topPos + 12, WorkshopGui.INK, false);
+        graphics.text(font, title, leftPos + (PANEL_W - font.width(title)) / 2, topPos + 9, WorkshopGui.INK, false);
 
         // Recessed viewport backdrop for the real 3D chest + tag preview
         WorkshopGui.drawRecessedSlot(graphics, previewX, previewY, PREVIEW_W, PREVIEW_H);

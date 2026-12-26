@@ -127,7 +127,7 @@ public final class TagEditorScreen extends VersionedScreen {
         this.selectedItem = item;
         this.selectedStack = (item == null || item == Items.AIR) ? ItemStack.EMPTY : new ItemStack(item);
         if (saveBtn != null) {
-            saveBtn.active = !this.selectedStack.isEmpty();
+            saveBtn.active = true;
         }
     }
 
@@ -209,11 +209,33 @@ public final class TagEditorScreen extends VersionedScreen {
         searchBox.setResponder(this::applyFilter);
         addRenderableWidget(searchBox);
 
-        // Bottom button bar aligned with grid edges (178px span)
+        // Bottom button bar aligned with grid edges (178px span), dynamically sized for any language
         int btnY = topPos + PANEL_H - 27;
+        Component heldText = Component.translatable("storagetags.editor.held_item");
+        Component removeText = Component.translatable("storagetags.editor.remove");
+        Component saveText = Component.translatable("storagetags.editor.save");
+        int gap = 3;
+        int usable = 178 - gap * 2;
+        int wHeld = font.width(heldText) + 12;
+        int wRemove = font.width(removeText) + 12;
+        int wSave = font.width(saveText) + 14;
+        int extra = usable - (wHeld + wRemove + wSave);
+        if (extra > 0) {
+            int addHeld = extra / 3;
+            int addRemove = extra / 3;
+            wHeld += addHeld;
+            wRemove += addRemove;
+            wSave += extra - addHeld - addRemove;
+        } else if (extra < 0) {
+            float scale = usable / (float) (wHeld + wRemove + wSave);
+            wHeld = Math.round(wHeld * scale);
+            wRemove = Math.round(wRemove * scale);
+            wSave = usable - wHeld - wRemove;
+        }
+
         WorkshopButton heldBtn = new WorkshopButton(
-                gridX, btnY, 46, 17,
-                Component.translatable("storagetags.editor.held_item"), Tone.WOOD,
+                gridX, btnY, wHeld, 17,
+                heldText, Tone.WOOD,
                 button -> {
                     if (minecraft != null && minecraft.player != null) {
                         ItemStack held = minecraft.player.getMainHandItem();
@@ -227,19 +249,19 @@ public final class TagEditorScreen extends VersionedScreen {
         addRenderableWidget(heldBtn);
 
         WorkshopButton removeBtn = new WorkshopButton(
-                gridX + 49, btnY, 54, 17,
-                Component.translatable("storagetags.editor.remove"), Tone.TERRACOTTA,
+                gridX + wHeld + gap, btnY, wRemove, 17,
+                removeText, Tone.TERRACOTTA,
                 button -> removeAndClose()
         );
         removeBtn.active = hadExistingTag;
         addRenderableWidget(removeBtn);
 
         saveBtn = new WorkshopButton(
-                gridX + 106, btnY, 72, 17,
-                Component.translatable("storagetags.editor.save"), Tone.EMERALD,
+                gridX + wHeld + gap + wRemove + gap, btnY, wSave, 17,
+                saveText, Tone.EMERALD,
                 button -> saveAndClose()
         );
-        saveBtn.active = !selectedStack.isEmpty();
+        saveBtn.active = true;
         addRenderableWidget(saveBtn);
     }
 
@@ -261,19 +283,17 @@ public final class TagEditorScreen extends VersionedScreen {
     }
 
     private void saveAndClose() {
-        if (minecraft == null || selectedItem == null || selectedItem == Items.AIR) {
+        if (minecraft == null) {
             return;
         }
-        StorageTag tag = new StorageTag(StorageTag.idOf(selectedItem), selectedColorRgb);
+        String itemId = (selectedItem == null || selectedItem == Items.AIR) ? "minecraft:air" : StorageTag.idOf(selectedItem);
+        StorageTag tag = new StorageTag(itemId, selectedColorRgb);
         StorageTagStore store = StorageTagStore.get();
         store.setTag(minecraft, dimensionId, targetPos, tag);
         cleanupSecondaryDoubleChestTag(store);
         StorageTagsConfig config = StorageTagsConfig.get();
         config.setLastColorRgb(selectedColorRgb);
         config.save();
-        if (minecraft.player != null) {
-            minecraft.player.sendOverlayMessage(Component.translatable("storagetags.message.saved"));
-        }
         onClose();
     }
 

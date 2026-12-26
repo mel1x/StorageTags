@@ -94,7 +94,7 @@ public final class TagEditorScreen extends Screen {
         this.selectedItem = item;
         this.selectedStack = (item == null || item == Items.AIR) ? ItemStack.EMPTY : new ItemStack(item);
         if (saveBtn != null) {
-            saveBtn.active = !this.selectedStack.isEmpty();
+            saveBtn.active = true;
         }
     }
 
@@ -159,8 +159,30 @@ public final class TagEditorScreen extends Screen {
         addDrawableChild(searchBox);
 
         int btnY = topPos + PANEL_H - 27;
-        WorkshopButton heldBtn = new WorkshopButton(gridX, btnY, 46, 17,
-                Text.translatable("storagetags.editor.held_item"), Tone.WOOD, button -> {
+        Text heldText = Text.translatable("storagetags.editor.held_item");
+        Text removeText = Text.translatable("storagetags.editor.remove");
+        Text saveText = Text.translatable("storagetags.editor.save");
+        int gap = 3;
+        int usable = 178 - gap * 2;
+        int wHeld = textRenderer.getWidth(heldText) + 12;
+        int wRemove = textRenderer.getWidth(removeText) + 12;
+        int wSave = textRenderer.getWidth(saveText) + 14;
+        int extra = usable - (wHeld + wRemove + wSave);
+        if (extra > 0) {
+            int addHeld = extra / 3;
+            int addRemove = extra / 3;
+            wHeld += addHeld;
+            wRemove += addRemove;
+            wSave += extra - addHeld - addRemove;
+        } else if (extra < 0) {
+            float scale = usable / (float) (wHeld + wRemove + wSave);
+            wHeld = Math.round(wHeld * scale);
+            wRemove = Math.round(wRemove * scale);
+            wSave = usable - wHeld - wRemove;
+        }
+
+        WorkshopButton heldBtn = new WorkshopButton(gridX, btnY, wHeld, 17,
+                heldText, Tone.WOOD, button -> {
             if (client != null && client.player != null) {
                 ItemStack held = client.player.getMainHandStack();
                 if (!held.isEmpty()) setSelectedItem(held.getItem());
@@ -169,14 +191,14 @@ public final class TagEditorScreen extends Screen {
         heldBtn.active = client != null && client.player != null && !client.player.getMainHandStack().isEmpty();
         addDrawableChild(heldBtn);
 
-        WorkshopButton removeBtn = new WorkshopButton(gridX + 49, btnY, 54, 17,
-                Text.translatable("storagetags.editor.remove"), Tone.TERRACOTTA, button -> removeAndClose());
+        WorkshopButton removeBtn = new WorkshopButton(gridX + wHeld + gap, btnY, wRemove, 17,
+                removeText, Tone.TERRACOTTA, button -> removeAndClose());
         removeBtn.active = hadExistingTag;
         addDrawableChild(removeBtn);
 
-        saveBtn = new WorkshopButton(gridX + 106, btnY, 72, 17,
-                Text.translatable("storagetags.editor.save"), Tone.EMERALD, button -> saveAndClose());
-        saveBtn.active = !selectedStack.isEmpty();
+        saveBtn = new WorkshopButton(gridX + wHeld + gap + wRemove + gap, btnY, wSave, 17,
+                saveText, Tone.EMERALD, button -> saveAndClose());
+        saveBtn.active = true;
         addDrawableChild(saveBtn);
     }
 
@@ -194,15 +216,15 @@ public final class TagEditorScreen extends Screen {
     }
 
     private void saveAndClose() {
-        if (client == null || selectedItem == null || selectedItem == Items.AIR) return;
-        StorageTag tag = new StorageTag(StorageTag.idOf(selectedItem), selectedColorRgb);
+        if (client == null) return;
+        String itemId = (selectedItem == null || selectedItem == Items.AIR) ? "minecraft:air" : StorageTag.idOf(selectedItem);
+        StorageTag tag = new StorageTag(itemId, selectedColorRgb);
         StorageTagStore store = StorageTagStore.get();
         store.setTag(client, dimensionId, targetPos, tag);
         cleanupSecondary(store);
         StorageTagsConfig config = StorageTagsConfig.get();
         config.setLastColorRgb(selectedColorRgb);
         config.save();
-        if (client.player != null) client.player.sendMessage(Text.translatable("storagetags.message.saved"), true);
         close();
     }
 
@@ -224,6 +246,12 @@ public final class TagEditorScreen extends Screen {
     private int maxScrollRows() {
         int totalRows = Math.max(1, (filteredItems.size() + GRID_COLS - 1) / GRID_COLS);
         return Math.max(0, totalRows - GRID_ROWS);
+    }
+
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Rendered manually before the workshop panel to prevent vanilla blur from covering it.
     }
 
     @Override

@@ -198,20 +198,36 @@ subprojects {
                 runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output + sourceSets.main.output
             }
         }
-        loom {
-            mods {
-                "storagetags" {
-                    sourceSet sourceSets.main
-                    sourceSet sourceSets.client
+        if (project.name != '26.1') {
+            loom {
+                mods {
+                    "storagetags" {
+                        sourceSet sourceSets.main
+                        sourceSet sourceSets.client
+                    }
+                    "storagetags_devhelper" {
+                        sourceSet sourceSets.dev
+                    }
                 }
-                "storagetags_devhelper" {
-                    sourceSet sourceSets.dev
+                runs {
+                    client {
+                        source sourceSets.dev
+                        runDir = rootProject.file('run').absolutePath
+                    }
                 }
             }
-            runs {
-                client {
-                    source sourceSets.dev
-                    runDir = rootProject.file('run').absolutePath
+        } else {
+            loom {
+                mods {
+                    "storagetags" {
+                        sourceSet sourceSets.main
+                        sourceSet sourceSets.client
+                    }
+                }
+                runs {
+                    client {
+                        runDir = rootProject.file('run').absolutePath
+                    }
                 }
             }
         }

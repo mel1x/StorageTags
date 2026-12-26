@@ -14,8 +14,8 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 
 public final class StorageTagsConfigScreen extends Screen {
-    private static final int PANEL_W = 256, PANEL_H = 280;
-    private static final int PREVIEW_W = 136, PREVIEW_H = 96;
+    private static final int PANEL_W = 256, PANEL_H = 226;
+    private static final int PREVIEW_W = 124, PREVIEW_H = 76;
 
     private final Screen parent;
     private final StorageTagsConfig config = StorageTagsConfig.get();
@@ -37,49 +37,55 @@ public final class StorageTagsConfigScreen extends Screen {
     @Override
     protected void init() {
         leftPos = (width - PANEL_W) / 2;
-        topPos = Math.max(4, (height - PANEL_H) / 2);
+        topPos = Math.max(2, (height - PANEL_H) / 2);
         previewX = leftPos + (PANEL_W - PREVIEW_W) / 2;
-        previewY = topPos + 25;
+        previewY = topPos + 22;
 
         int innerX = leftPos + 16, innerW = PANEL_W - 32;
-        int y = previewY + PREVIEW_H + 8;
+        int y = previewY + PREVIEW_H + 6;
 
-        addDrawableChild(new WorkshopButton(innerX, y, innerW, 18, enabledLabel(), Tone.WOOD, b -> {
+        addDrawableChild(new WorkshopButton(innerX, y, innerW, 16, enabledLabel(), Tone.WOOD, b -> {
             config.setEnabled(!config.isEnabled());
             b.setMessage(enabledLabel());
         }));
-        y += 22;
-        addDrawableChild(new WorkshopButton(innerX, y, innerW, 18, lidLabel(), Tone.WOOD, b -> {
+        y += 19;
+        addDrawableChild(new WorkshopButton(innerX, y, innerW, 16, lidLabel(), Tone.WOOD, b -> {
             config.setRotateWithLid(!config.isRotateWithLid());
             b.setMessage(lidLabel());
         }));
-        y += 22;
-        addDrawableChild(new WorkshopButton(innerX, y, innerW, 18, brightLabel(), Tone.WOOD, b -> {
+        y += 19;
+        addDrawableChild(new WorkshopButton(innerX, y, innerW, 16, brightLabel(), Tone.WOOD, b -> {
             config.setFullbright(!config.isFullbright());
             b.setMessage(brightLabel());
         }));
-        y += 24;
+        y += 19;
 
-        addDrawableChild(new WorkshopButton(innerX, y, 20, 18, Text.literal("-"), Tone.WOOD, b ->
+        addDrawableChild(new WorkshopButton(innerX, y, 20, 16, Text.literal("-"), Tone.WOOD, b ->
                 scaleSlider.setIntValue(config.getScalePercent() - 1)));
-        scaleSlider = addDrawableChild(new WorkshopIntSlider(innerX + 23, y, innerW - 46, 18,
+        scaleSlider = addDrawableChild(new WorkshopIntSlider(innerX + 23, y, innerW - 46, 16,
                 25, 200, config.getScalePercent(), "storagetags.config.scale", config::setScalePercent));
-        addDrawableChild(new WorkshopButton(innerX + innerW - 20, y, 20, 18, Text.literal("+"), Tone.WOOD, b ->
+        addDrawableChild(new WorkshopButton(innerX + innerW - 20, y, 20, 16, Text.literal("+"), Tone.WOOD, b ->
                 scaleSlider.setIntValue(config.getScalePercent() + 1)));
-        y += 22;
+        y += 19;
 
-        addDrawableChild(new WorkshopIntSlider(innerX, y, innerW, 18,
+        addDrawableChild(new WorkshopIntSlider(innerX, y, innerW, 16,
                 8, 512, config.getRenderDistance(), "storagetags.config.distance", config::setRenderDistance));
-        y += 26;
+        y += 21;
 
-        addDrawableChild(new WorkshopButton(innerX, y, innerW, 20, ScreenTexts.DONE, Tone.EMERALD, b -> close()));
+        addDrawableChild(new WorkshopButton(innerX, y, innerW, 18, ScreenTexts.DONE, Tone.EMERALD, b -> close()));
+    }
+
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Rendered manually before the workshop panel to prevent vanilla blur from covering it.
     }
 
     @Override
     public void render(DrawContext g, int mouseX, int mouseY, float deltaTicks) {
         renderInGameBackground(g);
         WorkshopGui.drawWorkshopPanel(g, leftPos, topPos, PANEL_W, PANEL_H);
-        g.drawText(textRenderer, title, leftPos + (PANEL_W - textRenderer.getWidth(title)) / 2, topPos + 12, WorkshopGui.INK, false);
+        g.drawText(textRenderer, title, leftPos + (PANEL_W - textRenderer.getWidth(title)) / 2, topPos + 9, WorkshopGui.INK, false);
 
         WorkshopGui.drawRecessedSlot(g, previewX, previewY, PREVIEW_W, PREVIEW_H);
         g.fill(previewX + 1, previewY + 1, previewX + PREVIEW_W - 1, previewY + PREVIEW_H - 1, 0xFF47392C);

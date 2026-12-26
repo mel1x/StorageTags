@@ -101,7 +101,7 @@ public final class StorageTagWorldRenderer {
         Vec3d camPos = camera.getCameraPos();
         double maxDist = resolveEffectiveRenderDistance(client, camera, config.getRenderDistance());
         double maxDistSq = maxDist * maxDist;
-        float partialTick = client.getRenderTickCounter().getTickProgress(true);
+        float partialTick = client.getRenderTickCounter().getTickProgress(false);
         float tagWidth = BASE_TAG_WIDTH * config.getScaleMultiplier();
         boolean rotateWithLid = config.isRotateWithLid();
         boolean fullbright = config.isFullbright();
@@ -168,7 +168,7 @@ public final class StorageTagWorldRenderer {
     private static double resolveEffectiveRenderDistance(MinecraftClient client, Camera camera, int configuredDistance) {
         double baseFovDeg = Math.max(30.0D, Math.min(110.0D, client.options.getFov().getValue()));
         double activeFovDeg = ((GameRendererAccessor) client.gameRenderer).storagetags$getFov(
-                camera, client.getRenderTickCounter().getTickProgress(true), true);
+                camera, client.getRenderTickCounter().getTickProgress(false), true);
         double zoomFactor = 1.0D;
         if (activeFovDeg > 0.5D && activeFovDeg < baseFovDeg * 0.92D) {
             double baseTan = Math.tan(Math.toRadians(baseFovDeg * 0.5D));

@@ -115,7 +115,7 @@ public final class StorageTagWorldRenderer {
         Vec3 camPos = camera.position();
         double maxDist = resolveEffectiveRenderDistance(minecraft, camera, config.getRenderDistance());
         double maxDistSq = maxDist * maxDist;
-        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float tagWidth = BASE_TAG_WIDTH * config.getScaleMultiplier();
         boolean rotateWithLid = config.isRotateWithLid();
         boolean fullbright = config.isFullbright();
