@@ -47,7 +47,8 @@ public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<Ches
         float zoomScale = 42.0F * state.zoom();
         poseStack.scale(zoomScale, zoomScale, zoomScale);
         poseStack.mulPose(Axis.XP.rotationDegrees(state.pitchDeg()));
-        poseStack.mulPose(Axis.YP.rotationDegrees(state.yawDeg()));
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.yawDeg() + 180.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         poseStack.translate(-0.5F, -0.5F, -0.5F);
 
         Material chestMaterial = Sheets.CHEST_LOCATION;
@@ -65,13 +66,14 @@ public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<Ches
         float tagWidth = StorageTagWorldRenderer.BASE_TAG_WIDTH * (state.scalePercent() / 100.0F);
         float margin = 0.020F;
         float localX = 0.4375F - margin - tagWidth * 0.5F;
-        float localY = 0.375F - margin - tagWidth * (10.0F / 14.0F);
+        float localY = 0.375F - margin - tagWidth * 0.5F;
         float localZ = 0.4375F + 0.0005F;
 
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        // Tag sits on front face (+Z) next to the latch.
         poseStack.translate(localX, localY, localZ);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         StorageTagWorldRenderer.submitTagAndItem(
                 poseStack, collector, minecraft.getItemModelResolver(), itemRenderState,
                 minecraft.level, state.iconStack(), state.colorRgb(),
