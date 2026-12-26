@@ -1,6 +1,7 @@
 plugins {
     id "base"
     id "net.minecraftforge.gradle" version "${fg_version}" apply false
+    id "net.minecraftforge.renamer" version "1.1.0" apply false
 }
 
 def forgeTargets = [
@@ -114,6 +115,9 @@ subprojects {
 
     apply plugin: 'java'
     apply plugin: 'net.minecraftforge.gradle'
+    if (project.name == '1.20.1') {
+        apply plugin: 'net.minecraftforge.renamer'
+    }
 
     version = rootProject.mod_version
     group = rootProject.maven_group
@@ -220,6 +224,22 @@ subprojects {
         }
     }
 
+    if (project.name == '1.20.1') {
+        def mapFile = rootProject.file('.gradle/mavenizer/repo/net/minecraft/mappings_official/1.20.1-20230612.114412/mappings_official-1.20.1-20230612.114412-map2srg.tsrg.gz')
+        def jdk17Launcher = project.javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+        renamer.classes(tasks.named('jar')) {
+            map.from(mapFile)
+            libraries.from(sourceSets.main.compileClasspath)
+            javaLauncher.set(jdk17Launcher)
+            archiveClassifier = 'srg'
+        }
+        tasks.named('assemble') {
+            dependsOn tasks.named('renameJar')
+        }
+    }
+
     processResources {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         inputs.property "version", project.version
@@ -238,6 +258,14 @@ subprojects {
 
 tasks.register('buildAll', Copy) {
     dependsOn subprojects.collect { it.tasks.named('build') }
-    from subprojects.collect { it.tasks.named('jar').get().archiveFile }
+    subprojects.each { p ->
+        if (p.name == '1.20.1') {
+            from(p.tasks.named('renameJar').flatMap { it.output }) {
+                rename { "${rootProject.archives_base_name}-1.20.1-${rootProject.mod_version}.jar" }
+            }
+        } else {
+            from p.tasks.named('jar').get().archiveFile
+        }
+    }
     into layout.buildDirectory.dir('libs')
 }
