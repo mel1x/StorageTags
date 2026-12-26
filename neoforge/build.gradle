@@ -4,6 +4,16 @@ plugins {
 }
 
 def neoTargets = [
+        '1.21.11': [
+                minecraft   : '1.21.11',
+                minecraftDep: '[1.21.9,1.22)',
+                neoforge    : '21.11.48',
+                neoDep      : '[21.9,)',
+                loaderRange : '[4,)',
+                java        : 21,
+                releaseName : '1.21.9-1.21.11',
+                modern26    : false
+        ],
         '26.1': [
                 minecraft   : '26.1.2',
                 minecraftDep: '[26.1,26.2)',
@@ -76,54 +86,68 @@ subprojects {
     }
 
     def rootDir = rootProject.projectDir.parentFile
-    def sharedDirs = ['src/client/java']
-    if (project.name == '26.4') {
-        sharedDirs << 'src/client-26.4/java'
-    } else {
-        sharedDirs << 'src/client-pre-26.4/java'
-    }
-    if (project.name != '26.1') {
-        sharedDirs << 'src/client-26.2plus/java'
-    }
-    if (['26.3', '26.4'].contains(project.name)) {
-        sharedDirs << 'src/client-26.3plus/java'
-    }
-
-    sourceSets {
-        main {
-            def neoExtra = project.name == '26.1' ? rootProject.file('src/26.1/java') : rootProject.file('src/26.2plus/java')
-            java.setSrcDirs([
-                    rootProject.file('src/26.x/java'),
-                    neoExtra,
-                    new File(rootDir, "versions/${project.name}/src/client/java")
-            ])
-            resources.setSrcDirs([
-                    rootProject.file('src/26.x/resources'),
-                    new File(rootDir, 'src/main/resources'),
-                    new File(rootDir, 'src/client/resources'),
-                    new File(rootDir, "versions/${project.name}/src/client/resources")
-            ])
-            resources.exclude 'fabric.mod.json'
+    if (target.modern26) {
+        def sharedDirs = ['src/client/java']
+        if (project.name == '26.4') {
+            sharedDirs << 'src/client-26.4/java'
+        } else {
+            sharedDirs << 'src/client-pre-26.4/java'
         }
-    }
+        if (project.name != '26.1') {
+            sharedDirs << 'src/client-26.2plus/java'
+        }
+        if (['26.3', '26.4'].contains(project.name)) {
+            sharedDirs << 'src/client-26.3plus/java'
+        }
 
-    tasks.named('compileJava', JavaCompile).configure {
-        def fabricExcludes = [
-                'dev/melix/storagetags/StorageTagsMod.java',
-                'dev/melix/storagetags/StorageTagsNetwork.java',
-                'dev/melix/storagetags/ServerTagStore.java',
-                'dev/melix/storagetags/client/StorageTagsClient.java',
-                'dev/melix/storagetags/client/config/StorageTagsConfig.java',
-                'dev/melix/storagetags/client/data/StorageTagStore.java',
-                'dev/melix/storagetags/client/gui/ContainerTagOverlay.java',
-                'dev/melix/storagetags/client/gui/StorageTagsModMenu.java',
-                'dev/melix/storagetags/client/render/StorageTagWorldRenderer.java',
-                'dev/melix/storagetags/client/compat/OverlayEvents.java'
-        ]
-        sharedDirs.each { rel ->
-            source(fileTree(new File(rootDir, rel)) {
-                exclude fabricExcludes
-            })
+        sourceSets {
+            main {
+                def neoExtra = project.name == '26.1' ? rootProject.file('src/26.1/java') : rootProject.file('src/26.2plus/java')
+                java.setSrcDirs([
+                        rootProject.file('src/26.x/java'),
+                        neoExtra,
+                        new File(rootDir, "versions/${project.name}/src/client/java")
+                ])
+                resources.setSrcDirs([
+                        rootProject.file('src/26.x/resources'),
+                        new File(rootDir, 'src/main/resources'),
+                        new File(rootDir, 'src/client/resources'),
+                        new File(rootDir, "versions/${project.name}/src/client/resources")
+                ])
+                resources.exclude 'fabric.mod.json'
+            }
+        }
+
+        tasks.named('compileJava', JavaCompile).configure {
+            def fabricExcludes = [
+                    'dev/melix/storagetags/StorageTagsMod.java',
+                    'dev/melix/storagetags/StorageTagsNetwork.java',
+                    'dev/melix/storagetags/ServerTagStore.java',
+                    'dev/melix/storagetags/client/StorageTagsClient.java',
+                    'dev/melix/storagetags/client/config/StorageTagsConfig.java',
+                    'dev/melix/storagetags/client/data/StorageTagStore.java',
+                    'dev/melix/storagetags/client/gui/ContainerTagOverlay.java',
+                    'dev/melix/storagetags/client/gui/StorageTagsModMenu.java',
+                    'dev/melix/storagetags/client/render/StorageTagWorldRenderer.java',
+                    'dev/melix/storagetags/client/compat/OverlayEvents.java'
+            ]
+            sharedDirs.each { rel ->
+                source(fileTree(new File(rootDir, rel)) {
+                    exclude fabricExcludes
+                })
+            }
+        }
+    } else {
+        sourceSets {
+            main {
+                java.setSrcDirs([rootProject.file("src/${project.name}/java")])
+                resources.setSrcDirs([
+                        rootProject.file("src/${project.name}/resources"),
+                        new File(rootDir, 'src/main/resources'),
+                        new File(rootDir, 'src/client/resources')
+                ])
+                resources.exclude 'fabric.mod.json'
+            }
         }
     }
 
