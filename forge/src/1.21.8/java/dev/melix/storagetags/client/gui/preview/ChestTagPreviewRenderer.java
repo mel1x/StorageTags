@@ -1,0 +1,88 @@
+package dev.melix.storagetags.client.gui.preview;
+
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.melix.storagetags.client.render.StorageTagWorldRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.model.ChestModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.Material;
+import org.joml.Matrix4f;
+
+public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<ChestTagPreviewState> {
+    private final Minecraft minecraft;
+    private final ChestModel chestModel;
+
+    public ChestTagPreviewRenderer(MultiBufferSource.BufferSource buffers, Minecraft minecraft) {
+        super(buffers);
+        this.minecraft = minecraft;
+        this.chestModel = new ChestModel(minecraft.getEntityModels().bakeLayer(ModelLayers.CHEST));
+    }
+
+    @Override
+    public Class<ChestTagPreviewState> getRenderStateClass() {
+        return ChestTagPreviewState.class;
+    }
+
+    @Override
+    protected void renderToTexture(ChestTagPreviewState state, PoseStack poseStack) {
+        if (minecraft.level == null) {
+            return;
+        }
+        minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
+
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.5F, 0.0F);
+        poseStack.scale(1.0F, -1.0F, 1.0F);
+        float zoomScale = 0.85F * state.zoom();
+        poseStack.scale(zoomScale, zoomScale, zoomScale);
+        poseStack.mulPose(Axis.XP.rotationDegrees(state.pitchDeg()));
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.yawDeg()));
+        poseStack.translate(-0.5F, -0.5F, -0.5F);
+
+        Material chestMaterial = Sheets.CHEST_LOCATION;
+        chestModel.renderToBuffer(
+                poseStack,
+                chestMaterial.buffer(bufferSource, RenderType::entitySolid),
+                15728880,
+                OverlayTexture.NO_OVERLAY
+        );
+        bufferSource.endBatch();
+
+        float tagWidth = StorageTagWorldRenderer.BASE_TAG_WIDTH * (state.scalePercent() / 100.0F);
+        float margin = 0.020F;
+        float localX = 0.4375F - margin - tagWidth * 0.5F;
+        float localY = 0.375F - margin - tagWidth * 0.5F;
+        float localZ = 0.4375F + 0.0005F;
+
+        poseStack.pushPose();
+        poseStack.translate(0.5F, 0.5F, 0.5F);
+        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(180.0F)));
+        poseStack.translate(localX, localY, localZ);
+        StorageTagWorldRenderer.renderTagAndItem(
+                poseStack, bufferSource,
+                minecraft.level, state.iconStack(), state.colorRgb(),
+                tagWidth, 15728880, 15728880, 0
+        );
+        poseStack.popPose();
+
+        bufferSource.endBatch();
+        poseStack.popPose();
+    }
+
+    @Override
+    protected float getTranslateY(int height, int guiScale) {
+        return height * 0.5F;
+    }
+
+    @Override
+    protected String getTextureLabel() {
+        return "storagetags_chest_preview";
+    }
+}

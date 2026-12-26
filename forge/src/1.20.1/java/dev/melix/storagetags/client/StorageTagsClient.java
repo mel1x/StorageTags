@@ -1,0 +1,45 @@
+package dev.melix.storagetags.client;
+
+import dev.melix.storagetags.StorageTagsNetwork.SyncAllPayload;
+import dev.melix.storagetags.StorageTagsNetwork.TagUpdatePayload;
+import dev.melix.storagetags.client.config.StorageTagsConfig;
+import dev.melix.storagetags.client.data.StorageTagStore;
+import dev.melix.storagetags.client.gui.ContainerTagOverlay;
+import dev.melix.storagetags.client.gui.StorageTagsConfigScreen;
+import dev.melix.storagetags.client.render.StorageTagWorldRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.ModLoadingContext;
+
+public final class StorageTagsClient {
+    private StorageTagsClient() {}
+
+    public static void init() {
+        StorageTagsConfig.get().load();
+        new StorageTagWorldRenderer().register();
+        ContainerTagOverlay.register();
+
+        ModLoadingContext.get().registerExtensionPoint(
+                ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new StorageTagsConfigScreen(parent))
+        );
+
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) ->
+                StorageTagStore.get().loadForCurrentWorld(Minecraft.getInstance()));
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) ->
+                StorageTagStore.get().unload());
+    }
+
+    public static void onSyncAll(SyncAllPayload payload) {
+        Minecraft mc = Minecraft.getInstance();
+        StorageTagStore.get().applyServerSnapshot(mc, payload.tags());
+    }
+
+    public static void onTagUpdate(TagUpdatePayload payload) {
+        Minecraft mc = Minecraft.getInstance();
+        StorageTagStore.get().applyRemoteUpdate(
+                mc, payload.dimension(), payload.pos(), payload.present(), payload.itemId(), payload.colorRgb());
+    }
+}
