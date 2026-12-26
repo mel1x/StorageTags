@@ -4,6 +4,14 @@ run/
 versions/*/build/
 versions/*/run/
 versions/*/.gradle/
+neoforge/.gradle/
+neoforge/build/
+neoforge/versions/*/build/
+neoforge/versions/*/run/
+forge/.gradle/
+forge/build/
+forge/versions/*/build/
+forge/versions/*/run/
 *.iml
 .idea/
 .vscode/
