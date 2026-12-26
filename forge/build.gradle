@@ -1,0 +1,163 @@
+plugins {
+    id "base"
+    id "net.minecraftforge.gradle" version "${fg_version}" apply false
+}
+
+def forgeTargets = [
+        '26.1': [
+                minecraft   : '26.1',
+                minecraftDep: '[26.1,26.2)',
+                forge       : '26.1-62.0.9',
+                forgeDep    : '[62,)',
+                loaderRange : '[62,)',
+                java        : 25,
+                releaseName : '26.1',
+                modern26    : true
+        ],
+        '26.2': [
+                minecraft   : '26.2',
+                minecraftDep: '[26.2,26.3)',
+                forge       : '26.2-65.1.10',
+                forgeDep    : '[65,)',
+                loaderRange : '[65,)',
+                java        : 25,
+                releaseName : '26.2',
+                modern26    : true
+        ],
+        '26.3': [
+                minecraft   : '26.3',
+                minecraftDep: '[26.3,26.4)',
+                forge       : '26.3-66.1.13',
+                forgeDep    : '[66,)',
+                loaderRange : '[66,)',
+                java        : 25,
+                releaseName : '26.3',
+                modern26    : true
+        ],
+        '26.4': [
+                minecraft   : '26.4.1',
+                minecraftDep: '[26.4,26.5)',
+                forge       : '26.4.1-68.0.2',
+                forgeDep    : '[68,)',
+                loaderRange : '[68,)',
+                java        : 25,
+                releaseName : '26.4-26.4.1',
+                modern26    : true
+        ]
+]
+
+subprojects {
+    def target = forgeTargets[project.name]
+    if (target == null) {
+        throw new GradleException("Unknown Forge target: ${project.path}")
+    }
+
+    apply plugin: 'java'
+    apply plugin: 'net.minecraftforge.gradle'
+
+    version = rootProject.mod_version
+    group = rootProject.maven_group
+
+    base {
+        archivesName = "${rootProject.archives_base_name}-${target.releaseName}"
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = target.java
+    }
+
+    repositories {
+        minecraft.mavenizer(it)
+        maven fg.forgeMaven
+        maven fg.minecraftLibsMaven
+        mavenCentral()
+    }
+
+    minecraft {
+        mappings channel: 'official', version: target.minecraft
+    }
+
+    dependencies {
+        implementation minecraft.dependency("net.minecraftforge:forge:${target.forge}")
+        compileOnly 'org.spongepowered:mixin:0.8.7'
+    }
+
+    def rootDir = rootProject.projectDir.parentFile
+    def sharedDirs = ['src/client/java']
+    if (project.name == '26.4') {
+        sharedDirs << 'src/client-26.4/java'
+    } else {
+        sharedDirs << 'src/client-pre-26.4/java'
+    }
+    if (project.name != '26.1') {
+        sharedDirs << 'src/client-26.2plus/java'
+    }
+    if (['26.3', '26.4'].contains(project.name)) {
+        sharedDirs << 'src/client-26.3plus/java'
+    }
+
+    sourceSets {
+        main {
+            java.setSrcDirs([
+                    rootProject.file('src/26.x/java'),
+                    new File(rootDir, "versions/${project.name}/src/client/java")
+            ])
+            resources.setSrcDirs([
+                    rootProject.file('src/26.x/resources'),
+                    new File(rootDir, 'src/main/resources'),
+                    new File(rootDir, 'src/client/resources'),
+                    new File(rootDir, "versions/${project.name}/src/client/resources")
+            ])
+            resources.exclude 'fabric.mod.json', 'storagetags.client.mixins.json'
+        }
+    }
+
+    tasks.named('compileJava', JavaCompile).configure {
+        def fabricExcludes = [
+                'dev/melix/storagetags/StorageTagsMod.java',
+                'dev/melix/storagetags/StorageTagsNetwork.java',
+                'dev/melix/storagetags/ServerTagStore.java',
+                'dev/melix/storagetags/client/StorageTagsClient.java',
+                'dev/melix/storagetags/client/config/StorageTagsConfig.java',
+                'dev/melix/storagetags/client/data/StorageTagStore.java',
+                'dev/melix/storagetags/client/gui/ContainerTagOverlay.java',
+                'dev/melix/storagetags/client/gui/StorageTagsConfigScreen.java',
+                'dev/melix/storagetags/client/gui/StorageTagsModMenu.java',
+                'dev/melix/storagetags/client/render/StorageTagWorldRenderer.java',
+                'dev/melix/storagetags/client/compat/OverlayEvents.java'
+        ]
+        sharedDirs.each { rel ->
+            source(fileTree(new File(rootDir, rel)) {
+                exclude fabricExcludes
+            })
+        }
+    }
+
+    jar {
+        manifest {
+            attributes 'MixinConfigs': 'storagetags.forge.mixins.json'
+        }
+    }
+
+    processResources {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        inputs.property "version", project.version
+        inputs.property "minecraft_dep", target.minecraftDep
+        inputs.property "forge_dep", target.forgeDep
+        inputs.property "loader_range", target.loaderRange
+
+        filesMatching("META-INF/mods.toml") {
+            expand "version": project.version,
+                    "minecraft_dep": target.minecraftDep,
+                    "forge_dep": target.forgeDep,
+                    "loader_range": target.loaderRange
+        }
+    }
+}
+
+tasks.register('buildAll', Copy) {
+    dependsOn subprojects.collect { it.tasks.named('build') }
+    from subprojects.collect { it.tasks.named('jar').get().archiveFile }
+    into layout.buildDirectory.dir('libs')
+}
