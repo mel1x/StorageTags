@@ -12,6 +12,8 @@ forge/.gradle/
 forge/build/
 forge/versions/*/build/
 forge/versions/*/run/
+forge/autotest/
+neoforge/autotest/
 *.iml
 .idea/
 .vscode/
