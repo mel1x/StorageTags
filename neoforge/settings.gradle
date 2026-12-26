@@ -11,7 +11,7 @@ pluginManagement {
 
 rootProject.name = "StorageTags-NeoForge"
 
-def targets = ['1.21.11', '26.1', '26.2', '26.3', '26.4']
+def targets = ['1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.11', '26.1', '26.2', '26.3', '26.4']
 def onlyTarget = gradle.startParameter.projectProperties['onlyTarget']
 if (onlyTarget && !targets.contains(onlyTarget)) {
     throw new GradleException("Unknown NeoForge target: ${onlyTarget}")
