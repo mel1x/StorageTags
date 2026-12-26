@@ -42,9 +42,9 @@ public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<Ches
         minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
 
         poseStack.pushPose();
-        poseStack.translate(0.0F, 0.5F, 0.0F);
-        poseStack.scale(1.0F, -1.0F, 1.0F);
-        float zoomScale = 0.85F * state.zoom();
+        poseStack.translate(0.0F, 0.0F, 0.0F);
+        // Y axis matches vanilla ChestModel upright orientation in PiP ortho
+        float zoomScale = 42.0F * state.zoom();
         poseStack.scale(zoomScale, zoomScale, zoomScale);
         poseStack.mulPose(Axis.XP.rotationDegrees(state.pitchDeg()));
         poseStack.mulPose(Axis.YP.rotationDegrees(state.yawDeg()));
@@ -65,12 +65,12 @@ public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<Ches
         float tagWidth = StorageTagWorldRenderer.BASE_TAG_WIDTH * (state.scalePercent() / 100.0F);
         float margin = 0.020F;
         float localX = 0.4375F - margin - tagWidth * 0.5F;
-        float localY = 0.375F - margin - tagWidth * 0.5F;
+        float localY = 0.375F - margin - tagWidth * (10.0F / 14.0F);
         float localZ = 0.4375F + 0.0005F;
 
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(180.0F)));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.translate(localX, localY, localZ);
         StorageTagWorldRenderer.submitTagAndItem(
                 poseStack, collector, minecraft.getItemModelResolver(), itemRenderState,

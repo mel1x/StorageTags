@@ -15,7 +15,7 @@ public final class TagShapeRenderer {
     public static final float SIDE_DEPTH_RATIO = 0.0855F;
 
     private static final ResourceLocation TAG_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("storagetags", "textures/gui/tag_base.png");
+            ResourceLocation.fromNamespaceAndPath("storagetags", "textures/misc/tag_base.png");
     public static final RenderType TAG_FACE_RENDER_TYPE = RenderType.entityCutoutNoCull(TAG_TEXTURE);
 
     private static final boolean[][] INSIDE = new boolean[GRID_H][GRID_W];

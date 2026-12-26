@@ -66,7 +66,7 @@ public final class ChestTagPreviewRenderer {
 
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(180.0F)));
+        // Tag sits on front face (+Z) next to the latch.
         poseStack.translate(localX, localY, localZ);
         StorageTagWorldRenderer.renderTagAndItem(
                 poseStack, buffers,

@@ -123,6 +123,16 @@ subprojects {
                 sourceSet sourceSets.main
             }
         }
+        runs {
+            client {
+                client()
+                gameDirectory = project.file('run')
+                systemProperty 'forge.logging.console.level', 'info'
+                if (project.hasProperty('quickPlayWorld')) {
+                    programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlayWorld').toString())
+                }
+            }
+        }
     }
 
     def rootDir = rootProject.projectDir.parentFile
@@ -147,7 +157,7 @@ subprojects {
                         rootProject.file('src/26.x/java'),
                         neoExtra,
                         new File(rootDir, "versions/${project.name}/src/client/java")
-                ])
+                ] + (project.hasProperty('autoTest') ? [rootProject.file('autotest/26.x/java')] : []))
                 resources.setSrcDirs([
                         rootProject.file('src/26.x/resources'),
                         new File(rootDir, 'src/main/resources'),
@@ -180,7 +190,12 @@ subprojects {
     } else {
         sourceSets {
             main {
-                java.setSrcDirs([rootProject.file("src/${project.name}/java")])
+                def extra = []
+                if (project.hasProperty('autoTest')) {
+                    if (project.name == '1.21.11') extra << rootProject.file('autotest/1.21.11/java')
+                    else extra << rootProject.file('autotest/1.21.x/java')
+                }
+                java.setSrcDirs([rootProject.file("src/${project.name}/java")] + extra)
                 resources.setSrcDirs([
                         rootProject.file("src/${project.name}/resources"),
                         new File(rootDir, 'src/main/resources'),

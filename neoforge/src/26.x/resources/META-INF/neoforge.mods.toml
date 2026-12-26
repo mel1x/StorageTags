@@ -7,10 +7,10 @@ modId="storagetags"
 version="${version}"
 displayName="Storage Tags"
 description='''Tiny pixel-art item stickers pinned to the top-right corner of chests and storage blocks.'''
-logoFile="assets/storagetags/icon.png"
+iconFile="assets/storagetags/icon.png"
 
 [[mixins]]
-config="storagetags.client.mixins.json"
+config="storagetags.mixins.json"
 
 [[dependencies.storagetags]]
 modId="neoforge"

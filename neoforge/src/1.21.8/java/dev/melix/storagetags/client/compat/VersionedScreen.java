@@ -23,6 +23,11 @@ public abstract class VersionedScreen extends Screen {
         render(graphics);
     }
 
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Avoid calling blur twice per frame when Screen.render also invokes renderBackground.
+    }
+
     protected void renderSuperWidgets(GuiGraphics graphics) {
         super.render(graphics, lastMouseX, lastMouseY, lastPartialTick);
     }

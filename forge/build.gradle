@@ -126,6 +126,12 @@ subprojects {
         archivesName = "${rootProject.archives_base_name}-${target.releaseName}"
     }
 
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(target.java)
+        }
+    }
+
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
         options.release = target.java
@@ -167,7 +173,7 @@ subprojects {
                 java.setSrcDirs([
                         rootProject.file('src/26.x/java'),
                         new File(rootDir, "versions/${project.name}/src/client/java")
-                ])
+                ] + (project.hasProperty('autoTest') ? [rootProject.file('autotest/26.x/java')] : []))
                 resources.setSrcDirs([
                         rootProject.file('src/26.x/resources'),
                         new File(rootDir, 'src/main/resources'),
@@ -207,7 +213,13 @@ subprojects {
     } else {
         sourceSets {
             main {
-                java.setSrcDirs([rootProject.file("src/${project.name}/java")])
+                def extra = []
+                if (project.hasProperty('autoTest')) {
+                    if (project.name == '1.21.11') extra << rootProject.file('autotest/1.21.11/java')
+                    else if (project.name == '1.21.8') extra << rootProject.file('autotest/1.21.8/java')
+                    else extra << rootProject.file('autotest/1.21.x/java')
+                }
+                java.setSrcDirs([rootProject.file("src/${project.name}/java")] + extra)
                 resources.setSrcDirs([
                         rootProject.file("src/${project.name}/resources"),
                         new File(rootDir, 'src/main/resources'),
