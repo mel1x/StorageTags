@@ -20,13 +20,13 @@ import org.joml.Matrix4f;
 
 public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<ChestTagPreviewState> {
     private final Minecraft minecraft;
-    private final ChestModel chestModel;
+    private ChestModel chestModel;
     private final ItemStackRenderState itemRenderState = new ItemStackRenderState();
 
     public ChestTagPreviewRenderer(MultiBufferSource.BufferSource buffers, Minecraft minecraft) {
         super(buffers);
         this.minecraft = minecraft;
-        this.chestModel = new ChestModel(minecraft.getEntityModels().bakeLayer(ModelLayers.CHEST));
+        // Lazy-initialized in renderToTexture after EntityModelSet reloads.
     }
 
     @Override
@@ -38,6 +38,9 @@ public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<Ches
     protected void renderToTexture(ChestTagPreviewState state, PoseStack poseStack) {
         if (minecraft.level == null) {
             return;
+        }
+        if (chestModel == null) {
+            chestModel = new ChestModel(minecraft.getEntityModels().bakeLayer(ModelLayers.CHEST));
         }
         minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
 

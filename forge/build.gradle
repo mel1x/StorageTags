@@ -137,6 +137,21 @@ subprojects {
         options.release = target.java
     }
 
+    // Merge processed resources into classes dir so Forge FML scans a single mod root containing both @Mod classes and META-INF/mods.toml.
+    tasks.named('classes') {
+        doLast {
+            def resDir = sourceSets.main.output.resourcesDir
+            def clsDir = sourceSets.main.java.destinationDirectory.get().asFile
+            if (resDir != clsDir) {
+                copy {
+                    from resDir
+                    into clsDir
+                }
+                delete new File(resDir, 'META-INF/mods.toml')
+            }
+        }
+    }
+
     repositories {
         minecraft.mavenizer(it)
         maven fg.forgeMaven
@@ -146,6 +161,16 @@ subprojects {
 
     minecraft {
         mappings channel: 'official', version: target.minecraft
+        runs {
+            client {
+                workingDir = project.file('run')
+                client = true
+                systemProperty 'forge.logging.console.level', 'info'
+                if (project.hasProperty('quickPlayWorld')) {
+                    args '--quickPlaySingleplayer', project.property('quickPlayWorld').toString()
+                }
+            }
+        }
     }
 
     dependencies {
@@ -250,6 +275,10 @@ subprojects {
         tasks.named('assemble') {
             dependsOn tasks.named('renameJar')
         }
+    }
+
+    tasks.named('jar', Jar).configure {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
 
     processResources {
