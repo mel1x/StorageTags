@@ -41,7 +41,6 @@ public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<Ches
     private final ItemStackRenderState itemRenderState = new ItemStackRenderState();
     private final Projection previewProjection = new Projection();
     private final ProjectionMatrixBuffer previewProjectionBuffer = new ProjectionMatrixBuffer("storagetags_preview_persp");
-    private final SubmitNodeStorage submitNodes = new SubmitNodeStorage();
     private GpuBuffer previewLightingBuffer;
     private ChestModel chestModel;
 
@@ -95,6 +94,9 @@ public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<Ches
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(state.yawDeg())));
         poseStack.translate(0.0F, 1.0F / 16.0F, 0.0F);
 
+        FeatureRenderDispatcher dispatcher = minecraft.gameRenderer.getFeatureRenderDispatcher();
+        SubmitNodeStorage submitNodes = dispatcher.getSubmitNodeStorage();
+
         SpriteId sprite = Sheets.CHEST_REGULAR.single();
         int chestLight = LightCoordsUtil.FULL_BRIGHT;
         poseStack.pushPose();
@@ -140,7 +142,6 @@ public final class ChestTagPreviewRenderer extends PictureInPictureRenderer<Ches
 
         poseStack.popPose();
 
-        FeatureRenderDispatcher dispatcher = minecraft.gameRenderer.getFeatureRenderDispatcher();
         dispatcher.renderAllFeatures();
         this.bufferSource.endBatch();
     }
