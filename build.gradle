@@ -5,6 +5,72 @@ plugins {
 }
 
 def minecraftTargets = [
+        '1.20.1': [
+                minecraft   : '1.20.1',
+                minecraftDep: '1.20.1',
+                yarn        : '1.20.1+build.10',
+                java        : 17,
+                loader      : '0.16.14',
+                fabricApi   : '0.92.9+1.20.1',
+                modMenu     : '7.2.2',
+                releaseName : '1.20.1',
+                legacy      : true
+        ],
+        '1.21.1': [
+                minecraft   : '1.21.1',
+                minecraftDep: '1.21.1',
+                yarn        : '1.21.1+build.3',
+                java        : 21,
+                loader      : '0.18.4',
+                fabricApi   : '0.116.9+1.21.1',
+                modMenu     : '11.0.3',
+                releaseName : '1.21.1',
+                legacy      : true
+        ],
+        '1.21.2': [
+                minecraft   : '1.21.2',
+                minecraftDep: '>=1.21.2 <=1.21.4',
+                yarn        : '1.21.2+build.1',
+                java        : 21,
+                loader      : '0.18.4',
+                fabricApi   : '0.106.1+1.21.2',
+                modMenu     : '12.0.1',
+                releaseName : '1.21.2-1.21.4',
+                legacy      : true
+        ],
+        '1.21.5': [
+                minecraft   : '1.21.5',
+                minecraftDep: '>=1.21.5 <=1.21.6',
+                yarn        : '1.21.5+build.1',
+                java        : 21,
+                loader      : '0.18.4',
+                fabricApi   : '0.128.2+1.21.5',
+                modMenu     : '14.0.1',
+                releaseName : '1.21.5-1.21.6',
+                legacy      : true
+        ],
+        '1.21.7': [
+                minecraft   : '1.21.7',
+                minecraftDep: '>=1.21.7 <=1.21.8',
+                yarn        : '1.21.7+build.8',
+                java        : 21,
+                loader      : '0.16.14',
+                fabricApi   : '0.129.0+1.21.7',
+                modMenu     : '15.0.0-beta.3',
+                releaseName : '1.21.7-1.21.8',
+                legacy      : true
+        ],
+        '1.21.11': [
+                minecraft   : '1.21.11',
+                minecraftDep: '>=1.21.9 <=1.21.11',
+                yarn        : '1.21.11+build.6',
+                java        : 21,
+                loader      : '0.18.4',
+                fabricApi   : '0.141.4+1.21.11',
+                modMenu     : '17.0.1-beta.1',
+                releaseName : '1.21.9-1.21.11',
+                legacy      : true
+        ],
         '26.1': [
                 minecraft   : '26.1',
                 minecraftDep: '~26.1',
@@ -75,74 +141,112 @@ subprojects {
         splitEnvironmentSourceSets()
     }
 
-    def clientDirs = [rootProject.file('src/client/java'), project.file('src/client/java')]
-    if (project.name == '26.4') {
-        clientDirs << rootProject.file('src/client-26.4/java')
-    } else {
-        clientDirs << rootProject.file('src/client-pre-26.4/java')
-    }
-    if (project.name != '26.1') {
-        clientDirs << rootProject.file('src/client-26.2plus/java')
-    }
-    if (['26.3', '26.4'].contains(project.name)) {
-        clientDirs << rootProject.file('src/client-26.3plus/java')
-    }
-
-    sourceSets {
-        main {
-            java.setSrcDirs([rootProject.file('src/main/java'), project.file('src/main/java')])
-            resources.setSrcDirs([rootProject.file('src/main/resources'), project.file('src/main/resources')])
-        }
-        client {
-            java.setSrcDirs(clientDirs)
-            resources.setSrcDirs([rootProject.file('src/client/resources'), project.file('src/client/resources')])
-        }
-        dev {
-            java.setSrcDirs([rootProject.file('src/dev/java')])
-            resources.setSrcDirs([rootProject.file('src/dev/resources')])
-            compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output
-            runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output + sourceSets.main.output
-        }
-    }
-
-    loom {
-        mods {
-            "storagetags" {
-                sourceSet sourceSets.main
-                sourceSet sourceSets.client
+    if (target.legacy) {
+        sourceSets {
+            main {
+                java.setSrcDirs([project.file('src/main/java')])
+                resources.setSrcDirs([rootProject.file('src/main/resources'), project.file('src/main/resources')])
             }
-            "storagetags_devhelper" {
-                sourceSet sourceSets.dev
-            }
-        }
-        runs {
             client {
-                source sourceSets.dev
-                runDir = rootProject.file('run').absolutePath
+                java.setSrcDirs([project.file('src/client/java')])
+                resources.setSrcDirs([project.file('src/client/resources'), rootProject.file('src/client/resources')])
             }
         }
-    }
+        loom {
+            mods {
+                "storagetags" {
+                    sourceSet sourceSets.main
+                    sourceSet sourceSets.client
+                }
+            }
+        }
+        dependencies {
+            minecraft "com.mojang:minecraft:${target.minecraft}"
+            mappings "net.fabricmc:yarn:${target.yarn}:v2"
+            modImplementation "net.fabricmc:fabric-loader:${target.loader}"
+            modImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+            modCompileOnly "com.terraformersmc:modmenu:${target.modMenu}"
+            modLocalRuntime "com.terraformersmc:modmenu:${target.modMenu}"
+        }
+    } else {
+        def clientDirs = [rootProject.file('src/client/java'), project.file('src/client/java')]
+        if (project.name == '26.4') {
+            clientDirs << rootProject.file('src/client-26.4/java')
+        } else {
+            clientDirs << rootProject.file('src/client-pre-26.4/java')
+        }
+        if (project.name != '26.1') {
+            clientDirs << rootProject.file('src/client-26.2plus/java')
+        }
+        if (['26.3', '26.4'].contains(project.name)) {
+            clientDirs << rootProject.file('src/client-26.3plus/java')
+        }
 
-    dependencies {
-        minecraft "com.mojang:minecraft:${target.minecraft}"
-        implementation "net.fabricmc:fabric-loader:${target.loader}"
-        implementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
-        compileOnly "com.terraformersmc:modmenu:${target.modMenu}"
-        localRuntime "com.terraformersmc:modmenu:${target.modMenu}"
+        sourceSets {
+            main {
+                java.setSrcDirs([rootProject.file('src/main/java'), project.file('src/main/java')])
+                resources.setSrcDirs([rootProject.file('src/main/resources'), project.file('src/main/resources')])
+            }
+            client {
+                java.setSrcDirs(clientDirs)
+                resources.setSrcDirs([rootProject.file('src/client/resources'), project.file('src/client/resources')])
+            }
+            dev {
+                java.setSrcDirs([rootProject.file('src/dev/java')])
+                resources.setSrcDirs([rootProject.file('src/dev/resources')])
+                compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output
+                runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output + sourceSets.main.output
+            }
+        }
+        loom {
+            mods {
+                "storagetags" {
+                    sourceSet sourceSets.main
+                    sourceSet sourceSets.client
+                }
+                "storagetags_devhelper" {
+                    sourceSet sourceSets.dev
+                }
+            }
+            runs {
+                client {
+                    source sourceSets.dev
+                    runDir = rootProject.file('run').absolutePath
+                }
+            }
+        }
+        dependencies {
+            minecraft "com.mojang:minecraft:${target.minecraft}"
+            implementation "net.fabricmc:fabric-loader:${target.loader}"
+            implementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+            compileOnly "com.terraformersmc:modmenu:${target.modMenu}"
+            localRuntime "com.terraformersmc:modmenu:${target.modMenu}"
+        }
     }
 
     processResources {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         inputs.property "version", project.version
         inputs.property "minecraft_dep", target.minecraftDep
         inputs.property "loader_version", target.loader
+        inputs.property "java_version", target.java
 
         filesMatching("fabric.mod.json") {
             expand(
                     "version": project.version,
                     "minecraft_dep": target.minecraftDep,
-                    "loader_version": target.loader
+                    "loader_version": target.loader,
+                    "java_version": target.java
             )
         }
+    }
+
+    tasks.matching { it.name == 'sourcesJar' }.configureEach {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+
+    tasks.named('processClientResources') {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
 
     tasks.withType(JavaCompile).configureEach {
@@ -151,9 +255,6 @@ subprojects {
     }
 
     java {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(target.java)
-        }
         withSourcesJar()
         sourceCompatibility = JavaVersion.toVersion(target.java)
         targetCompatibility = JavaVersion.toVersion(target.java)

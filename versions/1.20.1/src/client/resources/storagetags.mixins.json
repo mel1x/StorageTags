@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.melix.storagetags.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "AbstractContainerScreenAccessor",
+    "GameRendererAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
