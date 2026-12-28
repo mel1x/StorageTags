@@ -2,7 +2,7 @@
 
 Client-side mod that adds small 3D sticker tags with item icons to chests and storage blocks, with optional server-side sync.
 
-<img src="banner.png" alt="StorageTags preview">
+![Storage room with 15 color-coded tags on chests and barrels](docs/screenshots/storage-room.jpeg)
 
 ## Features
 
@@ -13,6 +13,14 @@ Client-side mod that adds small 3D sticker tags with item icons to chests and st
 - Works client-side only, or syncs across players when installed on the server.
 - Supports zoom mods and entity culling.
 - English and Russian translations.
+
+## Screenshots
+
+| Chest tags | Barrel tags |
+| --- | --- |
+| ![Gold, diamond and emerald icons on chests](docs/screenshots/chest-tags.jpeg) | ![Wheat, apple and carrot icons on barrels](docs/screenshots/barrel-tags.jpeg) |
+| **Tag editor** | **Settings** |
+| ![Item picker and custom hex color](docs/screenshots/tag-editor.jpeg) | ![Live chest preview, tag size and render distance](docs/screenshots/settings.jpeg) |
 
 ## Supported versions
 
